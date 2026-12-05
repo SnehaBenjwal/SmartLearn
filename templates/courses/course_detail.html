@@ -1,0 +1,290 @@
+{% extends "base.html" %}{% load ui %}{% block title %}{{ course.title }}{% endblock %}{% block page %}detail{% endblock %}
+{% block content %}
+<div class="grad text-white relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'course_list' %}?category={{ course.category|urlencode }}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold transition">{{ course.category|cat_icon }} {{ course.category }}</a>
+        <span class="px-3 py-1 rounded-full bg-slate-900/30 text-xs font-bold">{{ course.level }}</span>
+        {% if course.average_rating %}
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-xs font-bold">★ {{ course.average_rating }} ({{ course.review_count }} review{{ course.review_count|pluralize }})</span>
+        {% endif %}
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">{{ course.title }}</h1>
+      <p class="text-indigo-100 max-w-2xl leading-relaxed">{{ course.description|truncatewords:42 }}</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-indigo-100">
+        <span>👥 {{ course.enrollments.count }} learner{{ course.enrollments.count|pluralize }}</span>
+        <span>📘 {{ lessons|length }} lesson{{ lessons|length|pluralize }}</span>
+        <span>📝 {{ quizzes|length }} quiz{{ quizzes|length|pluralize:"zes" }}</span>
+        <span>⏱ ~{{ course.total_minutes }} mins</span>
+        <span>📅 {{ course.created_on|date:"M Y" }}</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-white/25 text-white font-bold grid place-items-center">{{ course.teacher.username|initials }}</span>
+          <div>
+            <div class="text-xs text-indigo-100">Created by</div>
+            <div class="font-bold">{{ course.teacher.get_full_name|default:course.teacher.username }}</div>
+          </div>
+        </div>
+        {% if is_owner %}
+        <div class="flex flex-wrap gap-2">
+          <a href="{% url 'course_edit' course.pk %}" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold transition">✏️ Edit Course</a>
+          <form method="post" action="{% url 'course_delete' course.pk %}" onsubmit="return confirm('Delete this entire course and its lessons?');" class="m-0">{% csrf_token %}
+            <button class="px-3.5 py-2 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-xs font-bold transition">🗑 Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-3 gap-8 py-10">
+  <div class="lg:col-span-2 space-y-6">
+    {% if is_completed %}
+    <div class="card p-5 border-2 border-emerald-400/50 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-4 pop">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🏆</span>
+        <div>
+          <h3 class="font-extrabold text-emerald-700 dark:text-emerald-300">Course Completed!</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">You finished every lesson in this course. Claim your certificate.</p>
+        </div>
+      </div>
+      <a href="{% url 'course_certificate' course.pk %}" class="btn btn-p !py-2 text-sm">🎓 View Certificate</a>
+    </div>
+    {% endif %}
+
+    <div class="flex gap-2 overflow-x-auto pb-1" data-tabs>
+      <button data-tab="overview" class="btn btn-p !py-2 text-sm shrink-0">Overview</button>
+      <button data-tab="curriculum" class="btn btn-o !py-2 text-sm shrink-0">Curriculum ({{ lessons|length|add:quizzes|length }})</button>
+      <button data-tab="reviews" class="btn btn-o !py-2 text-sm shrink-0">Reviews ({{ reviews|length }})</button>
+      <button data-tab="qa" class="btn btn-o !py-2 text-sm shrink-0">Q&amp;A ({{ doubts|length }})</button>
+    </div>
+
+    <div data-panel="overview" class="card p-6 space-y-6 pop">
+      <div>
+        <h3 class="font-bold text-xl mb-3">What you'll learn</h3>
+        <ul class="grid sm:grid-cols-2 gap-2.5 text-sm">
+          {% for l in lessons|slice:":8" %}
+          <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✔</span><span>{{ l.title }}</span></li>
+          {% empty %}
+          <li class="text-slate-500">Lessons will appear here once added by the instructor.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="border-t border-slate-200/60 dark:border-white/10 pt-5">
+        <h3 class="font-bold text-xl mb-2">About this course</h3>
+        <div class="prose-s text-slate-600 dark:text-slate-300">{{ course.description|linebreaks }}</div>
+      </div>
+    </div>
+
+    <div data-panel="curriculum" class="hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <h3 class="font-bold text-xl">Course Content</h3>
+        {% if is_owner %}
+        <span class="flex gap-2">
+          <a class="btn btn-p !py-1.5 !px-3.5 text-xs" href="{% url 'lesson_create' course.pk %}">＋ Add Lesson</a>
+          <a class="btn btn-o !py-1.5 !px-3.5 text-xs" href="{% url 'quiz_create' course.pk %}">＋ Add Quiz</a>
+        </span>
+        {% endif %}
+      </div>
+      <div class="card divide-y divide-slate-200/60 dark:divide-white/10 overflow-hidden">
+        {% for lesson in lessons %}
+        <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 text-sm hover:bg-indigo-500/5 transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span>{% if lesson.id in done_ids %}✅{% elif enrollment or is_owner %}▶️{% else %}🔒{% endif %}</span>
+            {% if enrollment or is_owner %}
+            <a class="font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 truncate" href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.order }}. {{ lesson.title }}</a>
+            {% else %}
+            <span class="font-medium truncate">{{ lesson.order }}. {{ lesson.title }}</span>
+            {% endif %}
+          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs text-slate-400">{{ lesson.duration_minutes }}m</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10">{% if lesson.video_url %}🎬 Video{% else %}📖 Reading{% endif %}</span>
+            {% if is_owner %}
+            <a href="{% url 'lesson_edit' lesson.pk %}" class="text-xs px-2 py-1 rounded-lg border border-slate-300/60 dark:border-white/15 hover:border-indigo-500">Edit</a>
+            <form method="post" action="{% url 'lesson_delete' lesson.pk %}" onsubmit="return confirm('Delete this lesson?');" class="m-0">{% csrf_token %}
+              <button class="text-xs px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-500/10">🗑</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="px-5 py-6 text-sm text-slate-500 text-center">No lessons added yet.</div>
+        {% endfor %}
+
+        {% for quiz in quizzes %}
+        <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-3.5 text-sm bg-indigo-500/5">
+          <span class="flex items-center gap-2">
+            <span>📝</span>
+            <span class="font-semibold">{{ quiz.title }}</span>
+            <span class="text-xs text-slate-500">· {{ quiz.questions.count }} question{{ quiz.questions.count|pluralize }}</span>
+            {% with best=best_scores|get_item:quiz.id %}
+            {% if best is not None %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full {% if best >= 60 %}bg-emerald-500/15 text-emerald-600{% else %}bg-amber-500/15 text-amber-600{% endif %}">Best: {{ best }}%</span>
+            {% endif %}
+            {% endwith %}
+          </span>
+          <div class="flex items-center gap-2">
+            {% if is_owner %}
+            <a class="btn btn-o !py-1 !px-3 text-xs" href="{% url 'quiz_manage' quiz.pk %}">Manage</a>
+            {% endif %}
+            {% if enrollment or is_owner %}
+            <a class="btn btn-p !py-1 !px-3 text-xs" href="{% url 'quiz_take' quiz.pk %}">{% if is_owner %}Preview{% else %}Take Quiz{% endif %}</a>
+            {% else %}
+            <span class="text-xs text-slate-400">🔒 Enroll to unlock</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div data-panel="reviews" class="hidden space-y-5">
+      <div class="card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-xl">Learner Reviews</h3>
+          <p class="text-sm text-slate-500">{% if course.average_rating %}Average rating <b class="text-amber-500">★ {{ course.average_rating }}/5</b> across {{ course.review_count }} review{{ course.review_count|pluralize }}{% else %}No reviews yet. Be the first to rate this course!{% endif %}</p>
+        </div>
+      </div>
+
+      {% if enrollment %}
+      <form method="post" action="{% url 'review_add' course.pk %}" class="card p-6 space-y-4 sl-form">
+        {% csrf_token %}
+        <h4 class="font-bold text-base">{% if user_review %}Update your review{% else %}Leave a review{% endif %}</h4>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label for="{{ review_form.rating.id_for_label }}">Rating</label>
+            {{ review_form.rating }}
+          </div>
+          <div class="sm:col-span-2">
+            <label for="{{ review_form.comment.id_for_label }}">Your feedback</label>
+            {{ review_form.comment }}
+          </div>
+        </div>
+        <button class="btn btn-p !py-2 text-sm">{% if user_review %}Update Review{% else %}Submit Review{% endif %}</button>
+      </form>
+      {% endif %}
+
+      <div class="space-y-3">
+        {% for r in reviews %}
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full grad text-white text-xs font-bold grid place-items-center">{{ r.student.username|initials }}</span>
+              <div>
+                <div class="font-bold text-sm">{{ r.student.username }}</div>
+                <div class="text-xs text-slate-400">{{ r.created_on|date:"d M Y" }}</div>
+              </div>
+            </div>
+            <span class="text-amber-500 font-bold text-sm">★ {{ r.rating }}/5</span>
+          </div>
+          {% if r.comment %}<p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">{{ r.comment }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p class="text-sm text-slate-500">No reviews submitted yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div data-panel="qa" class="hidden space-y-4">
+      <h3 class="font-bold text-xl">Questions &amp; Answers</h3>
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'doubt_add' course.pk %}" class="card p-5 sl-form">
+        {% csrf_token %}
+        <textarea name="text" rows="3" placeholder="Ask a question about this course..." required></textarea>
+        <button class="btn btn-p mt-3 !py-2 text-sm">Post Question</button>
+      </form>
+      {% else %}
+      <p class="text-sm text-slate-500"><a href="{% url 'login' %}" class="text-indigo-600 font-semibold">Log in</a> to ask a question.</p>
+      {% endif %}
+      {% for doubt in doubts %}
+      <div class="card p-5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full grad text-white text-xs font-bold grid place-items-center">{{ doubt.student.username|initials }}</span>
+          <div>
+            <b class="text-sm">{{ doubt.student.username }}</b>
+            <div class="text-xs text-slate-400">{{ doubt.created_on|date:"d M Y" }}</div>
+          </div>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed">{{ doubt.text }}</p>
+        {% for reply in doubt.replies.all %}
+        <div class="text-sm border-l-2 border-indigo-400 pl-3 mt-3 py-0.5">
+          <b class="{% if reply.user == course.teacher %}text-indigo-600 dark:text-indigo-400{% endif %}">
+            {{ reply.user.username }}{% if reply.user == course.teacher %} (Instructor){% endif %}:
+          </b>
+          {{ reply.text }}
+        </div>
+        {% endfor %}
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'reply_add' doubt.pk %}" class="flex gap-2 mt-4 sl-form">
+          {% csrf_token %}
+          <input name="text" placeholder="Write a helpful reply..." required>
+          <button class="btn btn-o !py-2 text-sm shrink-0">Reply</button>
+        </form>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-500">No questions yet. Be the first to ask.</p>
+      {% endfor %}
+    </div>
+
+    {% if related %}
+    <div class="pt-4">
+      <h3 class="font-bold text-2xl mb-4">Related Courses</h3>
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">{% for course in related %}{% include "courses/_course_card.html" %}{% endfor %}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="lg:-mt-40 lg:sticky lg:top-24 h-fit">
+    <div class="card p-5 space-y-4 shadow-2xl">
+      <div class="relative rounded-xl overflow-hidden aspect-video bg-gradient-to-br {{ course.pk|course_grad }} grid place-items-center">
+        <span class="text-5xl">{{ course.category|cat_icon }}</span>
+        <img src="https://picsum.photos/seed/smartlearn{{ course.pk }}/640/360" class="absolute inset-0 w-full h-full object-cover" alt="" onerror="this.remove()">
+      </div>
+
+      {% if enrollment %}
+      <div>
+        <div class="flex justify-between text-sm mb-1.5"><span>Your progress</span><b>{{ enrollment.progress_percent }}%</b></div>
+        <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full rounded-full grad transition-all duration-500" style="width:{{ enrollment.progress_percent }}%"></div></div>
+      </div>
+      {% if enrollment.next_lesson %}
+      <a class="btn btn-p w-full" href="{% url 'lesson_detail' enrollment.next_lesson.pk %}">Continue Learning →</a>
+      {% elif lessons %}
+      <a class="btn btn-p w-full" href="{% url 'course_certificate' course.pk %}">🎓 View Certificate</a>
+      {% endif %}
+      <form method="post" action="{% url 'unenroll' course.pk %}" onsubmit="return confirm('Unenroll from this course? Your lesson progress will be reset.');" class="m-0">{% csrf_token %}
+        <button class="w-full text-xs text-slate-400 hover:text-rose-500 py-1 transition">Leave course</button>
+      </form>
+      {% elif user.is_authenticated and not is_teacher %}
+      <div class="flex items-baseline justify-between">
+        <span class="text-3xl font-extrabold text-emerald-500">Free</span>
+        <span class="text-xs text-slate-400">Full lifetime access</span>
+      </div>
+      <form method="post" action="{% url 'enroll' course.pk %}">{% csrf_token %}<button class="btn btn-p w-full">Enroll Now</button></form>
+      {% elif not user.is_authenticated %}
+      <div class="flex items-baseline justify-between">
+        <span class="text-3xl font-extrabold text-emerald-500">Free</span>
+        <span class="text-xs text-slate-400">Instant access</span>
+      </div>
+      <a class="btn btn-p w-full" href="{% url 'login' %}">Log in to Enroll</a>
+      {% else %}
+      <div class="rounded-xl bg-indigo-500/10 p-3 text-xs font-semibold text-indigo-600 dark:text-indigo-300">Viewing in Instructor mode</div>
+      {% endif %}
+
+      <button data-wish="{{ course.pk }}" data-wish-text class="btn btn-o w-full text-sm"><span>🤍</span><span>Add to Wishlist</span></button>
+
+      <ul class="text-sm text-slate-500 dark:text-slate-400 space-y-2 pt-2 border-t border-slate-200/60 dark:border-white/10">
+        <li>📘 {{ lessons|length }} interactive lesson{{ lessons|length|pluralize }}</li>
+        <li>📝 {{ quizzes|length }} quiz{{ quizzes|length|pluralize:"zes" }} with instant scores</li>
+        <li>⏱ ~{{ course.total_minutes }} minutes total</li>
+        <li>💬 Q&amp;A discussion forum</li>
+        <li>🎓 Completion certificate included</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

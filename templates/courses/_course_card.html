@@ -1,0 +1,76 @@
+{% load ui %}
+<article
+  class="card lift overflow-hidden group rv flex flex-col justify-between"
+  data-card="{{ course.pk }}"
+  data-title="{{ course.title }}"
+  data-cat="{{ course.category }}"
+  data-level="{{ course.level }}"
+  data-icon="{{ course.category|cat_icon }}"
+  data-grad="{{ course.pk|course_grad }}"
+  data-href="{% url 'course_detail' course.pk %}"
+  data-img="https://picsum.photos/seed/smartlearn{{ course.pk }}/800/420"
+  data-meta="{{ course.lessons.count }} lessons · {{ course.quizzes.count }} quizzes · {{ course.enrollments.count }} learners · By {{ course.teacher.username }}"
+  data-desc="{{ course.description|truncatechars:180 }}"
+>
+  <div>
+    <div class="relative overflow-hidden aspect-video bg-gradient-to-br {{ course.pk|course_grad }} grid place-items-center">
+      <div class="text-center text-white/90 select-none">
+        <div class="text-5xl mb-1">{{ course.category|cat_icon }}</div>
+        <div class="text-xs font-bold uppercase tracking-widest opacity-80">{{ course.category }}</div>
+      </div>
+      <img
+        loading="lazy"
+        onerror="this.remove()"
+        src="https://picsum.photos/seed/smartlearn{{ course.pk }}/640/360"
+        alt="{{ course.title }}"
+        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+      >
+      <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/60 to-transparent pointer-events-none"></div>
+      <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-indigo-700 shadow-sm">{{ course.category }}</span>
+      <button data-wish="{{ course.pk }}" aria-label="Wishlist" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:scale-110 transition grid place-items-center shadow-sm">
+        <span>🤍</span>
+      </button>
+      <div class="absolute bottom-2.5 left-3 flex items-center gap-1.5">
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-900/75 text-white backdrop-blur">{{ course.level }}</span>
+        {% if enrolled_ids and course.pk in enrolled_ids %}
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow">✓ Enrolled</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-full grad text-white text-[10px] font-bold grid place-items-center shrink-0">{{ course.teacher.username|initials }}</span>
+          <span class="truncate font-medium">{{ course.teacher.username }}</span>
+        </div>
+        {% if course.average_rating %}
+        <span class="shrink-0 font-bold text-amber-500 flex items-center gap-1">★ {{ course.average_rating }} <span class="text-slate-400 font-normal">({{ course.review_count }})</span></span>
+        {% else %}
+        <span class="shrink-0 text-slate-400">New</span>
+        {% endif %}
+      </div>
+
+      <h3 class="font-bold text-base leading-snug clamp2 min-h-[2.75rem]">
+        <a href="{% url 'course_detail' course.pk %}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">{{ course.title }}</a>
+      </h3>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 clamp2">{{ course.description }}</p>
+    </div>
+  </div>
+
+  <div class="px-5 pb-5 pt-2 space-y-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/60 dark:border-white/10">
+      <span>📘 {{ course.lessons.count }} lesson{{ course.lessons.count|pluralize }}</span>
+      <span>📝 {{ course.quizzes.count }} quiz{{ course.quizzes.count|pluralize:"zes" }}</span>
+      <span>👥 {{ course.enrollments.count }}</span>
+    </div>
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-sm font-extrabold text-emerald-500">Free</span>
+      <span class="flex gap-2">
+        <button data-qv type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300/70 dark:border-white/15 hover:border-indigo-500 hover:bg-indigo-500/10 transition">Quick view</button>
+        <a href="{% url 'course_detail' course.pk %}" class="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-500/30 transition">{% if enrolled_ids and course.pk in enrolled_ids %}Continue{% else %}Explore{% endif %}</a>
+      </span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Contact{% endblock %}{% block page %}contact{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-14">
+  <div class="mb-8">
+    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Support</span>
+    <h1 class="text-4xl font-extrabold mt-1">Get in <span class="gt">Touch</span></h1>
+    <p class="text-slate-500 mt-1">Have a question, feedback, or course suggestion? Send us a message.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="space-y-4">
+      <div class="card p-5 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grad text-white grid place-items-center">📧</span><div><div class="text-xs text-slate-400">Email</div><div class="font-semibold text-sm">hello@smartlearn.demo</div></div></div>
+      <div class="card p-5 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grad text-white grid place-items-center">📍</span><div><div class="text-xs text-slate-400">Location</div><div class="font-semibold text-sm">Ludhiana, Punjab, India</div></div></div>
+      <div class="card p-5 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grad text-white grid place-items-center">⏰</span><div><div class="text-xs text-slate-400">Response Time</div><div class="font-semibold text-sm">Usually within 24 hours</div></div></div>
+    </div>
+
+    <form id="cform" method="post" action="{% url 'contact' %}" novalidate class="card p-6 lg:col-span-2 grid sm:grid-cols-2 gap-4 sl-form">
+      {% csrf_token %}
+      <div><label>Name</label><input name="name" placeholder="Your name" aria-label="Name"><small class="err text-red-500 text-xs"></small></div>
+      <div><label>Email</label><input name="email" type="email" placeholder="you@example.com" aria-label="Email"><small class="err text-red-500 text-xs"></small></div>
+      <div class="sm:col-span-2"><label>Subject</label><input name="subject" placeholder="How can we help?" aria-label="Subject"><small class="err text-red-500 text-xs"></small></div>
+      <div class="sm:col-span-2"><label>Message</label><textarea name="message" rows="5" placeholder="Write your message..." aria-label="Message"></textarea><small class="err text-red-500 text-xs"></small></div>
+      <button class="btn btn-p sm:col-span-2">Send Message →</button>
+    </form>
+  </div>
+
+  <h2 class="text-2xl font-extrabold mt-16 mb-5">Frequently Asked Questions</h2>
+  <div class="space-y-3 max-w-3xl">
+    <details class="card p-5"><summary class="flex justify-between font-bold">Are the courses free?<span class="chev">⌄</span></summary><p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Yes. Every course, quiz, and completion certificate on Smart Learn is 100% free.</p></details>
+    <details class="card p-5"><summary class="flex justify-between font-bold">How do I earn a certificate?<span class="chev">⌄</span></summary><p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Enroll in a course and mark every lesson as completed. Once you hit 100%, a printable Certificate of Completion unlocks automatically.</p></details>
+    <details class="card p-5"><summary class="flex justify-between font-bold">Are my lesson notes saved across devices?<span class="chev">⌄</span></summary><p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Yes! When you are logged in, your personal lesson notes automatically sync to your Smart Learn account.</p></details>
+    <details class="card p-5"><summary class="flex justify-between font-bold">Can I teach on Smart Learn?<span class="chev">⌄</span></summary><p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Yes—simply select the Instructor role when signing up to create courses, lessons, and quizzes.</p></details>
+  </div>
+</section>
+{% endblock %}

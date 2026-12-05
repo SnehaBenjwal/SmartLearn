@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}About Us{% endblock %}{% block page %}about{% endblock %}
+{% block content %}
+<section class="relative overflow-hidden bg-dots">
+  <div class="max-w-5xl mx-auto px-4 py-16 text-center space-y-4">
+    <span class="inline-block text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">Our Story</span>
+    <h1 class="text-4xl sm:text-5xl font-extrabold">About <span class="gt">Smart Learn</span></h1>
+    <p class="text-lg text-slate-500 dark:text-slate-300 max-w-2xl mx-auto">Learning in the digital age should be effective, efficient, flexible, and rewarding. That is what Smart Learn is built for.</p>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-5 text-center">
+  <div class="card p-5 rv"><b class="text-3xl gt" data-count="{{ stats.learners }}">0</b><div class="text-xs text-slate-500 mt-1">Learners</div></div>
+  <div class="card p-5 rv"><b class="text-3xl gt" data-count="{{ stats.courses }}">0</b><div class="text-xs text-slate-500 mt-1">Courses</div></div>
+  <div class="card p-5 rv"><b class="text-3xl gt" data-count="{{ stats.teachers }}">0</b><div class="text-xs text-slate-500 mt-1">Instructors</div></div>
+  <div class="card p-5 rv"><b class="text-3xl gt" data-count="{{ stats.lessons }}">0</b><div class="text-xs text-slate-500 mt-1">Lessons</div></div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-6">
+  <div class="card p-7 lift rv"><div class="text-3xl">🎯</div><h3 class="font-bold text-xl my-2">Mission</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Make high-quality structured education accessible and free for every curious learner.</p></div>
+  <div class="card p-7 lift rv"><div class="text-3xl">🔭</div><h3 class="font-bold text-xl my-2">Vision</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">A world where learning is personalized, interactive, and backed by measurable mastery.</p></div>
+  <div class="card p-7 lift rv"><div class="text-3xl">💡</div><h3 class="font-bold text-xl my-2">Philosophy</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Learn by doing: bite-sized lessons, instant-feedback quizzes, synced notes, and peer Q&amp;A.</p></div>
+</section>
+
+<section class="max-w-4xl mx-auto px-4 py-14 text-center">
+  <div class="grad rounded-3xl p-10 sm:p-14 text-white shadow-2xl">
+    <h2 class="text-3xl font-extrabold">Ready to start learning?</h2>
+    <p class="text-indigo-100 mt-2">Browse our catalogue and earn your first completion certificate.</p>
+    <a href="{% url 'course_list' %}" class="btn bg-white text-indigo-700 mt-6">Explore Courses →</a>
+  </div>
+</section>
+{% endblock %}

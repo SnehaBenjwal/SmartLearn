@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Manage Quiz · {{ quiz.title }}{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 py-12 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <a href="{% url 'course_detail' quiz.course.pk %}" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">← Back to {{ quiz.course.title }}</a>
+      <h1 class="text-3xl font-extrabold mt-1">{{ quiz.title }}</h1>
+      <p class="text-sm text-slate-500">{{ questions|length }} question{{ questions|length|pluralize }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'question_add' quiz.pk %}" class="btn btn-p text-sm">＋ Add Question</a>
+      <a href="{% url 'quiz_take' quiz.pk %}" class="btn btn-o text-sm">▶ Preview Quiz</a>
+      <form method="post" action="{% url 'quiz_delete' quiz.pk %}" onsubmit="return confirm('Delete this entire quiz?');" class="m-0">{% csrf_token %}
+        <button class="btn btn-o text-rose-500 border-rose-400/50 text-sm">🗑 Delete Quiz</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    {% for q in questions %}
+    <div class="card p-5 flex items-start justify-between gap-4">
+      <div class="space-y-2">
+        <div class="font-bold">{{ forloop.counter }}. {{ q.text }}</div>
+        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-slate-500">
+          {% for key, text in q.options %}
+          <span class="{% if key == q.correct_answer %}text-emerald-600 dark:text-emerald-400 font-bold{% endif %}">
+            {{ key }}. {{ text }} {% if key == q.correct_answer %}✓{% endif %}
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+      <form method="post" action="{% url 'question_delete' q.pk %}" onsubmit="return confirm('Remove this question?');" class="m-0 shrink-0">{% csrf_token %}
+        <button class="text-xs font-semibold px-3 py-1.5 rounded-xl text-rose-500 hover:bg-rose-500/10">Remove</button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="card p-10 text-center space-y-3">
+      <p class="text-slate-500">No questions in this quiz yet.</p>
+      <a href="{% url 'question_add' quiz.pk %}" class="btn btn-p inline-flex">Add First Question</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

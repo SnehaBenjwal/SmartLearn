@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Sign Up{% endblock %}{% block page %}auth{% endblock %}
+{% block nav %}{% endblock %}{% block footer %}{% endblock %}{% block mainclass %}{% endblock %}
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  <div class="hidden lg:flex grad text-white p-14 flex-col justify-between relative overflow-hidden">
+    <a href="{% url 'home' %}" class="font-extrabold text-2xl flex items-center gap-2"><span>🎓</span> Smart Learn</a>
+    <div class="space-y-4">
+      <div class="text-7xl fl">🚀</div>
+      <h2 class="text-4xl font-extrabold leading-tight">Your future starts with what you learn today.</h2>
+      <p class="text-indigo-100 max-w-md">Join as a student to learn and earn certificates, or as an instructor to build courses and quizzes.</p>
+    </div>
+    <div class="text-xs text-indigo-100/80">© 2026 Smart Learn</div>
+  </div>
+
+  <div class="grid place-items-center p-6">
+    <div class="w-full max-w-md space-y-4">
+      <a href="{% url 'home' %}" class="lg:hidden inline-flex items-center gap-2 font-extrabold text-xl mb-2">🎓 Smart<span class="gt">Learn</span></a>
+      <form method="post" data-loading class="card p-8 shadow-xl">
+        {% csrf_token %}
+        <h1 class="text-3xl font-extrabold">Create your account</h1>
+        <p class="text-slate-500 text-sm mb-6 mt-1">100% free access to all courses and quizzes.</p>
+        {% include "_form.html" %}
+        <button class="btn btn-p w-full mt-2">Create Account →</button>
+        <p class="text-sm text-center mt-5 text-slate-500">Already have an account? <a class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline" href="{% url 'login' %}">Log in</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

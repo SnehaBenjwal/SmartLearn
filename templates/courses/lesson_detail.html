@@ -1,0 +1,122 @@
+{% extends "base.html" %}{% load ui %}{% block title %}{{ lesson.title }}{% endblock %}{% block page %}player{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="max-w-[1500px] mx-auto px-4 py-6">
+  <div id="player-layout" class="grid lg:grid-cols-3 gap-6">
+    <div id="player-main" class="lg:col-span-2 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="{% url 'course_detail' course.pk %}" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">← Back to {{ course.title }}</a>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">⏱ ~{{ read_minutes }} min read</span>
+          <button id="theater-btn" type="button" class="hidden lg:inline-flex text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300/60 dark:border-white/15 hover:border-indigo-500 transition">⛶ Theater Mode</button>
+          {% if is_owner %}
+          <a href="{% url 'lesson_edit' lesson.pk %}" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">✏️ Edit Lesson</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-slate-950 overflow-hidden shadow-2xl border border-white/10">
+        {% if lesson.video_url %}
+        <div class="aspect-video"><iframe src="{{ lesson.embed_url }}" class="w-full h-full" allowfullscreen title="Lesson video"></iframe></div>
+        {% else %}
+        <div class="relative aspect-video grid place-items-center bg-gradient-to-br {{ course.pk|course_grad }}">
+          <img src="https://picsum.photos/seed/smartlearn{{ course.pk }}/1100/620" class="absolute inset-0 w-full h-full object-cover opacity-25" alt="" onerror="this.remove()">
+          <div class="relative text-center text-white p-6 space-y-2">
+            <div class="text-5xl">📖</div>
+            <div class="text-xs font-bold uppercase tracking-widest opacity-80">Lesson {{ lesson.order }}</div>
+            <b class="text-2xl sm:text-3xl block max-w-xl">{{ lesson.title }}</b>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Lesson {{ lesson.order }} of {{ lessons|length }}</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">{{ lesson.title }}</h1>
+        </div>
+        {% if enrollment %}
+          {% if lesson.id in done_ids %}
+          <form method="post" action="{% url 'lesson_complete' lesson.pk %}" class="m-0 flex items-center gap-2">{% csrf_token %}
+            <span class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-sm">✅ Completed</span>
+            <button name="action" value="unmark" class="text-xs text-slate-400 hover:text-rose-500 underline">Undo</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'lesson_complete' lesson.pk %}" class="m-0">{% csrf_token %}
+            <button class="btn btn-p">✓ Mark as Completed</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          {% if prev_lesson %}<a id="prev-lesson" href="{% url 'lesson_detail' prev_lesson.pk %}" class="btn btn-o !py-2 text-sm">← Previous</a>{% endif %}
+          {% if next_lesson %}<a id="next-lesson" href="{% url 'lesson_detail' next_lesson.pk %}" class="btn btn-o !py-2 text-sm">Next →</a>{% endif %}
+        </div>
+        <span class="hidden sm:inline text-xs text-slate-400">Tip: Use ← / → arrow keys to switch lessons</span>
+      </div>
+
+      <div class="card p-6">
+        <div class="flex gap-2 mb-5 border-b border-slate-200/60 dark:border-white/10 pb-4" data-tabs>
+          <button data-tab="desc" class="btn btn-p !py-2 text-sm">📖 Lesson Notes</button>
+          <button data-tab="notes" class="btn btn-o !py-2 text-sm">📝 My Personal Notes</button>
+          <button data-tab="res" class="btn btn-o !py-2 text-sm">📎 Resources</button>
+        </div>
+        <div data-panel="desc" class="prose-s text-slate-700 dark:text-slate-200">{{ lesson.content|linebreaks }}</div>
+        <div data-panel="notes" class="hidden sl-form space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="notes" class="text-xs text-slate-500">Private notes synced to your account</label>
+            <span id="saved" class="text-xs font-semibold text-emerald-500"></span>
+          </div>
+          <textarea id="notes" data-key="{{ lesson.pk }}" data-save-url="{% url 'lesson_note_save' lesson.pk %}" rows="7" placeholder="Write key takeaways, code snippets, or questions here. They auto-save to your account...">{{ note_content }}</textarea>
+        </div>
+        <div data-panel="res" class="hidden text-sm">
+          {% if lesson.resource_link %}
+          <a class="btn btn-o" href="{{ lesson.resource_link }}" target="_blank" rel="noopener">📄 Open External Resource ↗</a>
+          {% else %}
+          <p class="text-slate-500">No external resources attached to this lesson.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside id="player-side" class="space-y-4 h-fit lg:sticky lg:top-24">
+      <div class="card p-5">
+        <h3 class="font-bold text-base">Course Content</h3>
+        {% if enrollment %}
+        <div class="flex justify-between text-xs font-semibold mt-3 mb-1.5">
+          <span class="text-slate-500">Course Progress</span>
+          <span>{{ enrollment.progress_percent }}%</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 mb-4 overflow-hidden">
+          <div class="h-full rounded-full grad transition-all duration-500" style="width:{{ enrollment.progress_percent }}%"></div>
+        </div>
+        {% endif %}
+        <div class="grid gap-1.5">
+          {% for l in lessons %}
+          <a href="{% url 'lesson_detail' l.pk %}" class="flex justify-between items-center gap-2 text-sm px-3 py-2.5 rounded-xl transition {% if l.pk == lesson.pk %}grad text-white font-semibold shadow{% else %}hover:bg-indigo-500/10{% endif %}">
+            <span class="truncate">{{ l.order }}. {{ l.title }}</span>
+            <span class="shrink-0 text-xs">{% if l.id in done_ids %}✅{% else %}{{ l.duration_minutes }}m{% endif %}</span>
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if quizzes %}
+        <div class="mt-5 pt-4 border-t border-slate-200/60 dark:border-white/10">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Course Quizzes</h4>
+          <div class="grid gap-1.5">
+            {% for q in quizzes %}
+            <a href="{% url 'quiz_take' q.pk %}" class="flex justify-between items-center text-sm px-3 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold transition">
+              <span>📝 {{ q.title }}</span>
+              <span class="text-xs">Start →</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

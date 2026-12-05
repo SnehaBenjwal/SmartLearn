@@ -1,0 +1,176 @@
+{% extends "base.html" %}{% load ui %}{% block title %}My Learning{% endblock %}{% block page %}dashboard{% endblock %}
+{% block nav %}{% endblock %}{% block footer %}{% endblock %}{% block mainclass %}{% endblock %}
+{% block content %}
+<div class="flex min-h-screen">
+  <aside id="side" class="fixed lg:sticky top-0 h-screen w-64 -translate-x-full lg:translate-x-0 transition-transform z-30 card !rounded-none p-5 flex flex-col justify-between overflow-y-auto">
+    <div class="space-y-1.5">
+      <a href="{% url 'home' %}" class="flex items-center gap-2.5 font-extrabold text-xl mb-7">
+        <span class="w-9 h-9 rounded-xl grad grid place-items-center text-white shadow">🎓</span>
+        <span>Smart<span class="gt">Learn</span></span>
+      </a>
+      <a class="block px-4 py-2.5 rounded-xl grad text-white font-semibold shadow-sm" href="{% url 'dashboard' %}">🏠 Overview</a>
+      <a class="block px-4 py-2.5 rounded-xl hover:bg-indigo-500/10 text-sm font-semibold" href="{% url 'course_list' %}">🧭 Explore Courses</a>
+      <a class="block px-4 py-2.5 rounded-xl hover:bg-indigo-500/10 text-sm font-semibold" href="{% url 'wishlist' %}">❤️ Wishlist</a>
+      <a class="block px-4 py-2.5 rounded-xl hover:bg-indigo-500/10 text-sm font-semibold" href="{% url 'profile' %}">👤 My Profile</a>
+      <a class="block px-4 py-2.5 rounded-xl hover:bg-indigo-500/10 text-sm font-semibold" href="{% url 'about' %}">ℹ️ About</a>
+      <a class="block px-4 py-2.5 rounded-xl hover:bg-indigo-500/10 text-sm font-semibold" href="{% url 'contact' %}">⚙️ Support</a>
+    </div>
+    <div class="space-y-3 pt-6 border-t border-slate-200/60 dark:border-white/10">
+      <div class="rounded-xl bg-indigo-500/10 p-3.5 text-xs">
+        <div class="font-bold text-indigo-600 dark:text-indigo-300">⚡ {{ rank }}</div>
+        <div class="text-slate-500 mt-0.5">{{ xp }} XP · {{ notes_count }} note{{ notes_count|pluralize }} saved</div>
+      </div>
+      <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
+        <button class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-rose-500/10 text-rose-500 text-sm font-semibold">🚪 Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex-1 min-w-0">
+    <header class="glass sticky top-0 z-20 flex items-center gap-3 px-4 h-16 border-b border-slate-200/50 dark:border-white/10">
+      <button id="sidebtn" class="lg:hidden text-2xl w-10 h-10 rounded-xl hover:bg-indigo-500/10" aria-label="Menu">☰</button>
+      <form action="{% url 'course_list' %}" class="m-0 flex-1 max-w-sm">
+        <input name="q" class="w-full bg-white/70 dark:bg-white/10 border border-slate-300/50 dark:border-white/10 rounded-full px-4 py-2 text-sm outline-none focus:ring-4 ring-indigo-500/20" placeholder="🔍 Search courses..." aria-label="Search">
+      </form>
+      <div class="ml-auto flex items-center gap-2.5">
+        <button id="theme" class="w-10 h-10 rounded-full hover:bg-indigo-500/10 text-lg" aria-label="Theme"><span class="theme-icon">🌓</span></button>
+        <a href="{% url 'profile' %}" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full hover:bg-indigo-500/10 transition">
+          <span class="w-8 h-8 rounded-full grad text-white text-xs font-bold grid place-items-center">{{ user.username|initials }}</span>
+          <span class="hidden sm:block text-sm font-semibold">{{ user.username }}</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="p-4 sm:p-8 space-y-8 max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-extrabold">Welcome Back, {{ user.first_name|default:user.username }}! 👋</h1>
+          <p class="text-slate-500 text-sm mt-1">Track your progress, quizzes, and certificates at a glance.</p>
+        </div>
+        <a href="{% url 'course_list' %}" class="btn btn-p !py-2.5 text-sm">+ Browse Courses</a>
+      </div>
+
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="card p-5 lift"><div class="text-2xl">📘</div><b class="text-3xl block mt-1">{{ enrollments|length }}</b><span class="text-xs font-semibold text-slate-500">Courses enrolled</span></div>
+        <div class="card p-5 lift"><div class="text-2xl">✅</div><b class="text-3xl block mt-1">{{ lessons_done|default:0 }}</b><span class="text-xs font-semibold text-slate-500">Lessons completed</span></div>
+        <div class="card p-5 lift"><div class="text-2xl">🎯</div><b class="text-3xl block mt-1">{% if avg_score is None %}–{% else %}{{ avg_score }}%{% endif %}</b><span class="text-xs font-semibold text-slate-500">Average quiz score ({{ attempt_count }} taken)</span></div>
+        <div class="card p-5 lift"><div class="text-2xl">🏆</div><b class="text-3xl block mt-1">{{ certificates|length }}</b><span class="text-xs font-semibold text-slate-500">Certificates earned</span></div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-xl mb-4">Continue Learning</h3>
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {% for e in enrollments %}
+          <div class="card lift overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-32 bg-gradient-to-br {{ e.course.pk|course_grad }} grid place-items-center">
+                <span class="text-4xl text-white/90">{{ e.course.category|cat_icon }}</span>
+                <img src="https://picsum.photos/seed/smartlearn{{ e.course.pk }}/600/300" class="absolute inset-0 h-full w-full object-cover" alt="" onerror="this.remove()">
+                <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-indigo-700">{{ e.course.level }}</span>
+              </div>
+              <div class="p-5">
+                <a href="{% url 'course_detail' e.course.pk %}" class="font-bold text-base hover:text-indigo-600 dark:hover:text-indigo-400 clamp2">{{ e.course.title }}</a>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 my-3 overflow-hidden">
+                  <div class="h-full rounded-full grad transition-all duration-700" style="width:{{ e.progress_percent }}%"></div>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-500 font-semibold">{{ e.progress_percent }}% complete</span>
+                  {% if e.next_lesson %}
+                  <a class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline" href="{% url 'lesson_detail' e.next_lesson.pk %}">{% if e.progress_percent == 0 %}Start{% else %}Continue{% endif %} →</a>
+                  {% elif e.course.lessons.count > 0 %}
+                  <a class="text-emerald-500 font-bold hover:underline" href="{% url 'course_certificate' e.course.pk %}">🎓 Certificate →</a>
+                  {% else %}
+                  <span class="text-slate-400">No lessons yet</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="card p-10 text-center md:col-span-2 xl:col-span-3 space-y-3">
+            <div class="text-5xl">📚</div>
+            <p class="text-slate-500">You haven't enrolled in any course yet.</p>
+            <a href="{% url 'course_list' %}" class="btn btn-p inline-flex">Browse courses</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid xl:grid-cols-3 gap-6">
+        <div class="card p-6 xl:col-span-2">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="font-bold text-lg">Quiz Score Trend</h3>
+              <p class="text-xs text-slate-400">Last {{ chart_items|length }} attempt{{ chart_items|length|pluralize }}</p>
+            </div>
+          </div>
+          {% if has_attempts %}
+          <div class="flex items-end gap-3 h-52 pt-4 pb-2 border-b border-slate-200/60 dark:border-white/10">
+            {% for item in chart_items %}
+            <div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5 group" title="{{ item.full_title }} ({{ item.date }}): {{ item.raw }} — {{ item.score }}%">
+              <span class="text-[11px] font-bold {% if item.score >= 60 %}text-indigo-600 dark:text-indigo-400{% else %}text-amber-500{% endif %}">{{ item.score }}%</span>
+              <div class="w-full max-w-[44px] rounded-t-xl transition-all duration-500 group-hover:opacity-85 {% if item.score >= 60 %}grad{% else %}bg-gradient-to-t from-amber-500 to-orange-400{% endif %}" style="height:{% if item.score < 8 %}8{% else %}{{ item.score }}{% endif %}%"></div>
+              <span class="text-[10px] text-slate-400 truncate max-w-full">{{ item.date }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="py-12 text-center text-slate-500 text-sm">Take a quiz and your scores will be charted here.</div>
+          {% endif %}
+        </div>
+
+        <div class="card p-6">
+          <h3 class="font-bold text-lg mb-4">Topics to Revise</h3>
+          {% for a in weak %}
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 mb-2.5 text-sm">
+            <div class="font-semibold">⚠️ {{ a.quiz.title }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Best score: <b>{{ a.percent }}%</b></div>
+            <a href="{% url 'course_detail' a.quiz.course.pk %}" class="inline-block mt-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Review course →</a>
+          </div>
+          {% empty %}
+          <div class="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
+            🎉 No weak topics right now. Keep up the great momentum!
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid xl:grid-cols-3 gap-6">
+        <div class="card p-6">
+          <h3 class="font-bold text-lg mb-4">Recent Quiz Attempts</h3>
+          <ul class="space-y-3 text-sm">
+            {% for a in attempts %}
+            <li class="flex justify-between items-center gap-2 pb-2 border-b border-slate-200/40 dark:border-white/5 last:border-0">
+              <div class="min-w-0">
+                <div class="font-semibold truncate">{{ a.quiz.title }}</div>
+                <div class="text-xs text-slate-400">{{ a.taken_on|date:"d M Y" }}</div>
+              </div>
+              <span class="font-bold px-2.5 py-1 rounded-lg text-xs {% if a.percent >= 60 %}bg-emerald-500/15 text-emerald-600{% else %}bg-amber-500/15 text-amber-600{% endif %}">{{ a.score }}/{{ a.total }} ({{ a.percent }}%)</span>
+            </li>
+            {% empty %}
+            <li class="text-slate-500 text-sm">No attempts yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="card p-6 xl:col-span-2">
+          <h3 class="font-bold text-lg mb-4">Recommended for You</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            {% for c in recommended %}
+            <a href="{% url 'course_detail' c.pk %}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200/50 dark:border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/5 transition">
+              <div class="w-16 h-12 rounded-lg bg-gradient-to-br {{ c.pk|course_grad }} grid place-items-center text-xl shrink-0 text-white">{{ c.category|cat_icon }}</div>
+              <div class="min-w-0">
+                <b class="text-sm clamp2">{{ c.title }}</b>
+                <span class="text-xs text-slate-500">{{ c.category }} · {{ c.level }}</span>
+              </div>
+            </a>
+            {% empty %}
+            <p class="text-sm text-slate-500">Enroll in a course to unlock personalized recommendations.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

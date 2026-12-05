@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Quiz Result{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-12" {% if percent >= 80 %}data-celebrate{% endif %}>
+  <div class="card p-8 text-center pop shadow-xl">
+    <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{{ quiz.course.title }} · {{ quiz.title }}</p>
+    <div class="ring my-5" style="background:conic-gradient({% if percent >= 60 %}#4F46E5{% else %}#f59e0b{% endif %} {{ percent }}%,#e2e8f0 0)">
+      <b>{{ percent }}%</b>
+    </div>
+    <h2 class="text-2xl sm:text-3xl font-extrabold">
+      {% if percent >= 80 %}Outstanding work! 🏆{% elif percent >= 60 %}Great job! 👏{% else %}Keep practising 📘{% endif %}
+    </h2>
+    <p class="text-slate-500 mt-1">
+      {% if percent < 60 %}Review the lessons below 60% and try again to master this topic.{% else %}You have a strong grasp of this topic.{% endif %}
+    </p>
+
+    <div class="grid grid-cols-3 gap-3 my-6 text-sm">
+      <div class="card p-3.5"><b class="text-2xl block text-emerald-500">{{ score }}</b><span class="text-xs text-slate-500">Correct</span></div>
+      <div class="card p-3.5"><b class="text-2xl block text-rose-500">{{ wrong_count }}</b><span class="text-xs text-slate-500">Incorrect</span></div>
+      <div class="card p-3.5"><b class="text-2xl block text-slate-500">{{ total }}</b><span class="text-xs text-slate-500">Total Questions</span></div>
+    </div>
+  </div>
+
+  <h3 class="font-bold text-xl mt-8 mb-3">Answer Breakdown</h3>
+  <div class="space-y-3">
+    {% for item in review %}
+    <div class="card p-5 border-l-4 {% if item.right %}!border-l-emerald-500{% else %}!border-l-rose-500{% endif %}">
+      <p class="font-semibold">{{ forloop.counter }}. {{ item.question.text }}</p>
+      {% if item.right %}
+      <p class="text-sm text-emerald-600 dark:text-emerald-400 mt-1.5">✅ Correct: {{ item.chosen }}. {{ item.question.correct_text }}</p>
+      {% else %}
+      <p class="text-sm text-rose-500 mt-1.5">
+        ❌ {% if item.chosen %}You chose: <b>{{ item.chosen }}. {{ item.chosen_text }}</b>.{% else %}Not answered.{% endif %}
+      </p>
+      <p class="text-sm text-emerald-600 dark:text-emerald-400 mt-0.5">✔ Correct answer: <b>{{ item.question.correct_answer }}. {{ item.question.correct_text }}</b></p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="flex flex-wrap gap-3 mt-8">
+    <a href="{% url 'quiz_take' quiz.pk %}" class="btn btn-o">↻ Retake Quiz</a>
+    <a href="{% url 'course_detail' quiz.course.pk %}" class="btn btn-o">Back to Course</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-p">Go to Dashboard →</a>
+  </div>
+</section>
+{% endblock %}

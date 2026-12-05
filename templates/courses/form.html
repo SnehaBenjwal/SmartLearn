@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 py-12">
+  <div class="card p-6 sm:p-10 shadow-xl">
+    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Course Studio</span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold mt-1 mb-6">{{ heading }}</h1>
+    <form method="post" data-loading>
+      {% csrf_token %}
+      {% include "_form.html" %}
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button class="btn btn-p">Save Changes</button>
+        <a class="btn btn-o" href="javascript:history.back()">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Learn Smarter{% endblock %}{% block page %}home{% endblock %}
+{% block content %}
+<section class="relative overflow-hidden bg-dots">
+  <div class="absolute inset-0 -z-10 bg-gradient-to-br from-indigo-100/90 via-violet-50/80 to-cyan-100/80 dark:from-indigo-950/70 dark:via-[#080e1c] dark:to-cyan-950/60"></div>
+  <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-violet-400/25 blur-3xl fl"></div>
+  <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl fl2"></div>
+
+  <div class="max-w-7xl mx-auto px-4 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
+    <div class="space-y-6">
+      <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full bg-indigo-600/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+        <span>✨</span> Learn Smarter. Grow Faster. Achieve More.
+      </span>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight">
+        Unlock Your Potential with <span class="gt">Smart Learning</span>
+      </h1>
+      <p class="text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+        Discover structured courses, interactive quizzes, personal notes, and verified completion certificates designed around your pace.
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="{% url 'course_list' %}" class="btn btn-p">Explore Courses →</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-o">Go to Dashboard</a>
+        {% else %}
+        <a href="{% url 'register' %}" class="btn btn-o">Start Learning Free</a>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-4 pt-1">
+        <div class="flex -space-x-2.5">
+          {% for c in courses|slice:":4" %}
+          <span class="w-9 h-9 rounded-full border-2 border-white dark:border-slate-900 grad text-white text-xs font-bold grid place-items-center shadow">{{ c.teacher.username|initials }}</span>
+          {% endfor %}
+        </div>
+        <div class="text-sm">
+          <div class="text-amber-500 leading-none">★★★★★</div>
+          <span class="text-slate-500 dark:text-slate-400 text-xs">{{ stats.learners }} learner{{ stats.learners|pluralize }} &amp; {{ stats.teachers }} instructor{{ stats.teachers|pluralize }} on Smart Learn</span>
+        </div>
+      </div>
+
+      <div class="relative max-w-xl" id="search" data-url="{% url 'course_list' %}">
+        <div class="flex items-center card !rounded-2xl px-4 focus-within:ring-4 ring-indigo-500/20 transition">
+          <span class="text-slate-400">🔍</span>
+          <input id="q" autocomplete="off" class="flex-1 bg-transparent px-3 py-4 outline-none text-sm sm:text-base" placeholder="What do you want to learn today?" aria-label="Search courses">
+          <button id="qclear" type="button" class="hidden text-slate-400 hover:text-slate-600 px-2" aria-label="Clear">✕</button>
+        </div>
+        <div id="sug" class="hidden absolute z-20 mt-2 w-full card !rounded-2xl p-3 pop shadow-2xl"></div>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <span class="text-xs text-slate-400 font-semibold">Popular:</span>
+          {% for c in categories|slice:":5" %}
+          <a href="{% url 'course_list' %}?category={{ c.category|urlencode }}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/80 dark:bg-white/10 border border-slate-300/50 dark:border-white/10 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+            {{ c.category|cat_icon }} {{ c.category }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="relative h-[420px] sm:h-[480px]" id="heroart">
+      <div class="absolute inset-x-4 top-8 card !rounded-3xl p-3 shadow-2xl" data-depth="10">
+        <div class="rounded-2xl bg-slate-900 p-5 text-white">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-400"></i><i class="w-2.5 h-2.5 rounded-full bg-amber-400"></i><i class="w-2.5 h-2.5 rounded-full bg-emerald-400"></i></div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-cyan-300">Live Learning Analytics</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 mb-4 text-center text-xs">
+            <div class="rounded-xl grad p-3"><b class="text-xl block">{{ stats.courses }}</b>Courses</div>
+            <div class="rounded-xl bg-white/10 p-3"><b class="text-xl block">{{ stats.lessons }}</b>Lessons</div>
+            <div class="rounded-xl bg-white/10 p-3"><b class="text-xl block">{{ stats.teachers }}</b>Teachers</div>
+          </div>
+          <div class="flex items-end gap-2 h-24 pt-2">
+            <i class="flex-1 rounded-t-lg grad opacity-70 h-[42%]"></i>
+            <i class="flex-1 rounded-t-lg grad opacity-80 h-[66%]"></i>
+            <i class="flex-1 rounded-t-lg grad opacity-75 h-[52%]"></i>
+            <i class="flex-1 rounded-t-lg grad opacity-90 h-[85%]"></i>
+            <i class="flex-1 rounded-t-lg grad opacity-80 h-[62%]"></i>
+            <i class="flex-1 rounded-t-lg grad h-[96%]"></i>
+          </div>
+        </div>
+      </div>
+      <div class="absolute -left-2 top-0 text-5xl fl" data-depth="30">📚</div>
+      <div class="absolute right-0 top-0 text-5xl fl2" data-depth="40">🎓</div>
+      <div class="absolute left-0 bottom-16 card p-3.5 flex items-center gap-3 fl shadow-xl" data-depth="25">
+        <span class="w-10 h-10 rounded-xl grad grid place-items-center text-white">📘</span>
+        <div class="text-sm">
+          <b>Course Progress</b>
+          <div class="h-1.5 w-28 rounded bg-slate-200 dark:bg-slate-700 mt-1.5"><div class="h-full w-3/4 rounded grad"></div></div>
+        </div>
+      </div>
+      <div class="absolute right-0 bottom-6 card p-3.5 flex items-center gap-3 fl2 shadow-xl" data-depth="35">
+        <span class="text-3xl">🏆</span>
+        <div class="text-sm"><b>Certificate Ready</b><div class="text-emerald-500 text-xs font-semibold">100% completion reward</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 py-14 grid grid-cols-2 lg:grid-cols-4 gap-5 text-center">
+  <div class="card p-6 rv lift"><b class="text-4xl font-extrabold gt" data-count="{{ stats.learners }}">0</b><p class="text-sm mt-1 text-slate-500 font-medium">Active Learners</p></div>
+  <div class="card p-6 rv lift"><b class="text-4xl font-extrabold gt" data-count="{{ stats.courses }}">0</b><p class="text-sm mt-1 text-slate-500 font-medium">Curated Courses</p></div>
+  <div class="card p-6 rv lift"><b class="text-4xl font-extrabold gt" data-count="{{ stats.teachers }}">0</b><p class="text-sm mt-1 text-slate-500 font-medium">Expert Instructors</p></div>
+  <div class="card p-6 rv lift"><b class="text-4xl font-extrabold gt" data-count="{{ stats.lessons }}">0</b><p class="text-sm mt-1 text-slate-500 font-medium">Interactive Lessons</p></div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap justify-between items-end gap-3 mb-9">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Featured Catalogue</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Explore Courses That Inspire You</h2>
+      <p class="text-slate-500 mt-2">Learn new skills, unlock opportunities, and earn completion certificates.</p>
+    </div>
+    <a href="{% url 'course_list' %}" class="btn btn-o !py-2 text-sm">View all courses →</a>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for course in courses %}{% include "courses/_course_card.html" %}
+    {% empty %}<div class="sm:col-span-2 lg:col-span-4 card p-10 text-center text-slate-500">No courses yet. Teachers can add the first one.</div>{% endfor %}
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 py-16">
+  <div class="text-center mb-10 rv">
+    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Topics</span>
+    <h2 class="text-3xl font-extrabold mt-1">Browse by Category</h2>
+  </div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+    {% for c in categories %}
+    <a href="{% url 'course_list' %}?category={{ c.category|urlencode }}" class="card lift p-6 rv group">
+      <div class="w-14 h-14 rounded-2xl grad grid place-items-center text-2xl group-hover:rotate-6 transition shadow-md shadow-indigo-500/20">{{ c.category|cat_icon }}</div>
+      <h3 class="font-bold text-lg mt-4">{{ c.category }}</h3>
+      <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-1">{{ c.n }} course{{ c.n|pluralize }} →</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="py-16 bg-white/60 dark:bg-white/5 border-y border-slate-200/50 dark:border-white/10">
+  <div class="max-w-7xl mx-auto px-4">
+    <h2 class="text-3xl sm:text-4xl font-extrabold text-center mb-10 rv">Everything You Need to Learn Smarter</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="card lift p-6 rv"><div class="text-3xl">🧑‍🏫</div><h3 class="font-bold mt-3">Expert Instructors</h3><p class="text-sm text-slate-500 mt-1">Learn from teachers who build practical courses.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">📝</div><h3 class="font-bold mt-3">Smart Lesson Notes</h3><p class="text-sm text-slate-500 mt-1">Auto-saved notes synced to your account.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">🧩</div><h3 class="font-bold mt-3">Timed Quizzes</h3><p class="text-sm text-slate-500 mt-1">Instant grading with detailed answer reviews.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">🎓</div><h3 class="font-bold mt-3">Certificates</h3><p class="text-sm text-slate-500 mt-1">Unlock printable certificates at 100% completion.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">🎯</div><h3 class="font-bold mt-3">Weak Topic Radar</h3><p class="text-sm text-slate-500 mt-1">Spot topics under 60% and revise fast.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">💬</div><h3 class="font-bold mt-3">Doubt Forum</h3><p class="text-sm text-slate-500 mt-1">Ask questions and discuss right inside courses.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">⭐</div><h3 class="font-bold mt-3">Ratings &amp; Reviews</h3><p class="text-sm text-slate-500 mt-1">Read real learner feedback before enrolling.</p></div>
+      <div class="card lift p-6 rv"><div class="text-3xl">🌙</div><h3 class="font-bold mt-3">Dark Mode &amp; Theater</h3><p class="text-sm text-slate-500 mt-1">Distraction-free focus mode on every device.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-4xl mx-auto px-4 py-20">
+  <h2 class="text-3xl sm:text-4xl font-extrabold text-center mb-12 rv">Your Learning Journey</h2>
+  <div class="relative pl-10">
+    <div class="absolute left-4 top-0 bottom-0 w-1 rounded bg-slate-200 dark:bg-slate-700">
+      <div id="jline" class="w-full grad rounded transition-all duration-300" style="height:0"></div>
+    </div>
+    <div id="steps" class="grid gap-6">
+      <div class="card p-5 flex gap-4 items-center rv relative"><span class="absolute -left-[2.9rem] w-8 h-8 rounded-full grad text-white grid place-items-center text-sm font-bold">1</span><span class="text-3xl">🔎</span><div><h3 class="font-bold">Discover Your Interests</h3><p class="text-sm text-slate-500">Filter by category, level, or rating to find your next skill.</p></div></div>
+      <div class="card p-5 flex gap-4 items-center rv relative"><span class="absolute -left-[2.9rem] w-8 h-8 rounded-full grad text-white grid place-items-center text-sm font-bold">2</span><span class="text-3xl">📚</span><div><h3 class="font-bold">Enroll &amp; Take Notes</h3><p class="text-sm text-slate-500">Watch videos, read lessons, and keep notes synced to your account.</p></div></div>
+      <div class="card p-5 flex gap-4 items-center rv relative"><span class="absolute -left-[2.9rem] w-8 h-8 rounded-full grad text-white grid place-items-center text-sm font-bold">3</span><span class="text-3xl">💪</span><div><h3 class="font-bold">Master Quizzes</h3><p class="text-sm text-slate-500">Practice with keyboard-friendly timed quizzes and instant reviews.</p></div></div>
+      <div class="card p-5 flex gap-4 items-center rv relative"><span class="absolute -left-[2.9rem] w-8 h-8 rounded-full grad text-white grid place-items-center text-sm font-bold">4</span><span class="text-3xl">🏆</span><div><h3 class="font-bold">Earn Certificates &amp; XP</h3><p class="text-sm text-slate-500">Complete courses, track XP, and print your verified certificate.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 py-10">
+  <h2 class="text-3xl font-extrabold text-center mb-8 rv">Loved by Learners</h2>
+  <div class="overflow-hidden">
+    <div id="tsl" class="flex transition-transform duration-500">
+      <div class="min-w-full px-2"><div class="card p-8 text-center max-w-2xl mx-auto"><div class="text-amber-500">★★★★★</div><p class="text-lg mt-3">“Clear lessons and great quizzes. The dashboard shows me exactly what to revise.”</p><b class="block mt-4">Aarav S.</b><span class="text-sm text-slate-500">Student</span></div></div>
+      <div class="min-w-full px-2"><div class="card p-8 text-center max-w-2xl mx-auto"><div class="text-amber-500">★★★★★</div><p class="text-lg mt-3">“Synced lesson notes and completion certificates make staying consistent effortless.”</p><b class="block mt-4">Isha K.</b><span class="text-sm text-slate-500">Student</span></div></div>
+      <div class="min-w-full px-2"><div class="card p-8 text-center max-w-2xl mx-auto"><div class="text-amber-500">★★★★★</div><p class="text-lg mt-3">“Managing courses, editing lessons, and answering student doubts is super streamlined.”</p><b class="block mt-4">Rohan G.</b><span class="text-sm text-slate-500">Instructor</span></div></div>
+    </div>
+  </div>
+  <div class="flex items-center justify-center gap-4 mt-6">
+    <button id="tprev" class="btn btn-o !px-4" aria-label="Previous">←</button>
+    <div id="tdots" class="flex gap-2 items-center"></div>
+    <button id="tnext" class="btn btn-o !px-4" aria-label="Next">→</button>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-16">
+  <div class="grad rounded-3xl p-10 sm:p-16 text-center text-white relative overflow-hidden shadow-2xl">
+    <div class="absolute top-4 left-6 text-4xl fl">📚</div>
+    <div class="absolute bottom-4 right-8 text-5xl fl2">🚀</div>
+    <h2 class="text-3xl sm:text-5xl font-extrabold max-w-3xl mx-auto">Your Future Starts with What You Learn Today.</h2>
+    <p class="mt-4 text-indigo-100 max-w-xl mx-auto">Join Smart Learn and take the next step toward your goals—completely free.</p>
+    <a href="{% if user.is_authenticated %}{% url 'course_list' %}{% else %}{% url 'register' %}{% endif %}" class="btn bg-white text-indigo-700 mt-8 shadow-xl">Start Your Learning Journey</a>
+  </div>
+</section>
+{% endblock %}
